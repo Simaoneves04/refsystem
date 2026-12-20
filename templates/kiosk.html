@@ -1,110 +1,423 @@
 {% extends 'base.html' %}
 {% block content %}
-<div class="card p-4">
-  <h3 class="mb-3">Quiosque</h3>
 
-  {% if current_meal %}
-    <div class="alert alert-info">
-      <strong>A validar:</strong>
-      {{ current_meal.name }}
-      — {{ day.strftime('%d/%m/%Y') }}
-    </div>
-  {% else %}
-    <div class="alert alert-warning">
-      Nenhuma refeição a decorrer.
-    </div>
-  {% endif %}
+<style>
+  .kiosk-wrapper {
+    min-height: 75vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 25px 12px;
+  }
 
-  <form method="post" class="row g-3 align-items-end" id="kiosk-form">
-    <div class="col-sm-3">
-      <label class="form-label">Nº OB</label>
-      <input required type="number" min="1" class="form-control" name="user_id" autofocus>
+  .kiosk-container {
+    width: 100%;
+    max-width: 650px;
+    background: #ffffff;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 15px 45px rgba(0,0,0,.12);
+    border: 1px solid #e8edf3;
+  }
+
+  .kiosk-header {
+    background: linear-gradient(135deg, #10243d, #183d60);
+    color: white;
+    padding: 30px 25px;
+    text-align: center;
+  }
+
+  .kiosk-icon {
+    width: 65px;
+    height: 65px;
+    margin: 0 auto 15px;
+    border-radius: 18px;
+    background: rgba(255,255,255,.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+  }
+
+  .kiosk-header h2 {
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    margin-bottom: 5px;
+    font-size: 23px;
+  }
+
+  .kiosk-header p {
+    margin: 0;
+    color: #b9cce0;
+    font-size: 13px;
+    letter-spacing: 1px;
+  }
+
+  .kiosk-body {
+    padding: 35px;
+  }
+
+  .meal-status {
+    padding: 18px;
+    border-radius: 13px;
+    margin-bottom: 30px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .meal-status.active {
+    background: #eaf8f0;
+    border: 1px solid #c5ebd3;
+    color: #176b3a;
+  }
+
+  .meal-status.inactive {
+    background: #fff5e8;
+    border: 1px solid #f4dfbb;
+    color: #925b13;
+  }
+
+  .status-icon {
+    font-size: 25px;
+  }
+
+  .status-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    font-weight: 800;
+    letter-spacing: 1px;
+    opacity: .75;
+    margin-bottom: 3px;
+  }
+
+  .status-meal {
+    font-size: 19px;
+    font-weight: 800;
+  }
+
+  .status-date {
+    font-size: 13px;
+    margin-top: 3px;
+    opacity: .8;
+  }
+
+  .kiosk-label {
+    display: block;
+    text-align: center;
+    font-weight: 800;
+    color: #26384b;
+    font-size: 15px;
+    margin-bottom: 12px;
+  }
+
+  .kiosk-input {
+    height: 75px;
+    font-size: 32px;
+    font-weight: 800;
+    text-align: center;
+    letter-spacing: 5px;
+    border: 2px solid #dce4ed;
+    border-radius: 13px;
+    color: #183d60;
+    transition: .2s;
+  }
+
+  .kiosk-input:focus {
+    border-color: #2563a6;
+    box-shadow: 0 0 0 4px rgba(37,99,166,.12);
+  }
+
+  .kiosk-input::placeholder {
+    color: #c5cdd7;
+    letter-spacing: 2px;
+    font-size: 20px;
+  }
+
+  .kiosk-button {
+    height: 60px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #174b78, #2563a6);
+    color: white;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    transition: .2s;
+    box-shadow: 0 5px 15px rgba(23,75,120,.2);
+  }
+
+  .kiosk-button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(23,75,120,.3);
+    background: linear-gradient(135deg, #123b60, #1d528e);
+  }
+
+  .kiosk-button:disabled {
+    background: #aeb8c3;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  .kiosk-result {
+    margin-top: 25px;
+    padding: 25px 18px;
+    text-align: center;
+    border-radius: 14px;
+    font-size: 21px;
+    font-weight: 800;
+    animation: resultAppear .3s ease-out;
+  }
+
+  .kiosk-result.success {
+    background: #e5f7ec;
+    color: #176b3a;
+    border: 2px solid #a9dfbd;
+  }
+
+  .kiosk-result.error {
+    background: #fff0f0;
+    color: #bd2929;
+    border: 2px solid #f2bcbc;
+  }
+
+  .result-icon {
+    font-size: 35px;
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  .kiosk-footer {
+    background: #f7f9fc;
+    border-top: 1px solid #edf0f4;
+    text-align: center;
+    padding: 15px;
+    color: #8492a2;
+    font-size: 11px;
+    letter-spacing: .8px;
+  }
+
+  @keyframes resultAppear {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (max-width: 576px) {
+    .kiosk-body {
+      padding: 25px 20px;
+    }
+
+    .kiosk-header {
+      padding: 25px 15px;
+    }
+
+    .kiosk-input {
+      height: 65px;
+      font-size: 27px;
+    }
+
+    .kiosk-wrapper {
+      padding: 10px 0;
+    }
+  }
+</style>
+
+<div class="kiosk-wrapper">
+  <div class="kiosk-container">
+
+    <!-- CABEÇALHO -->
+    <div class="kiosk-header">
+      <div class="kiosk-icon">🛡️</div>
+      <h2>QUIOSQUE</h2>
+      <p>SISTEMA DE VALIDAÇÃO DE REFEIÇÕES</p>
     </div>
 
-    <div class="col-sm-2">
-      <button id="validate-btn" class="btn btn-dark w-100" {% if not current_meal %}disabled{% endif %}>
-        Validar
-      </button>
-    </div>
-  </form>
+    <div class="kiosk-body">
 
-  {% if result %}
-    <div id="kiosk-msg"
-         class="mt-4 p-4 text-center rounded {{ 'bg-success text-white' if result=='green' else 'bg-danger text-white' }}"
-         style="font-size:1.5rem; font-weight:700;"
-         aria-live="polite">
-      {{ msg }}
-    </div>
-  {% endif %}
+      <!-- ESTADO DA REFEIÇÃO -->
+      {% if current_meal %}
+        <div class="meal-status active">
+          <div class="status-icon">●</div>
+          <div>
+            <div class="status-label">Validação disponível</div>
+            <div class="status-meal">{{ current_meal.name }}</div>
+            <div class="status-date">
+              {{ day.strftime('%d/%m/%Y') }}
+            </div>
+          </div>
+        </div>
+      {% else %}
+        <div class="meal-status inactive">
+          <div class="status-icon">⚠️</div>
+          <div>
+            <div class="status-label">Sistema indisponível</div>
+            <div class="status-meal">Nenhuma refeição a decorrer</div>
+            <div class="status-date">
+              Aguarde pela próxima janela de validação.
+            </div>
+          </div>
+        </div>
+      {% endif %}
 
-  <!-- Estado para o JS (sem mostrar nada) -->
-  <div id="kiosk-state"
-       data-result="{{ result or '' }}"
-       data-active="{{ '1' if current_meal else '0' }}"
-       hidden></div>
+      <!-- FORMULÁRIO -->
+      <form method="post" id="kiosk-form">
+
+        <label for="user_id" class="kiosk-label">
+          INTRODUZA O SEU NÚMERO OB
+        </label>
+
+        <input
+          required
+          type="number"
+          min="1"
+          class="form-control kiosk-input mb-3"
+          name="user_id"
+          id="user_id"
+          placeholder="N.º OB"
+          autofocus
+          autocomplete="off"
+          {% if not current_meal %}disabled{% endif %}
+        >
+
+        <button
+          type="submit"
+          id="validate-btn"
+          class="btn kiosk-button w-100"
+          {% if not current_meal %}disabled{% endif %}
+        >
+          VALIDAR REFEIÇÃO &nbsp; →
+        </button>
+
+      </form>
+
+      <!-- RESULTADO -->
+      {% if result %}
+        <div
+          id="kiosk-msg"
+          class="kiosk-result {{ 'success' if result == 'green' else 'error' }}"
+          aria-live="polite"
+        >
+          {% if result == 'green' %}
+            <span class="result-icon">✓</span>
+          {% else %}
+            <span class="result-icon">✕</span>
+          {% endif %}
+
+          {{ msg }}
+        </div>
+      {% endif %}
+
+      <!-- ESTADO PARA JAVASCRIPT -->
+      <div
+        id="kiosk-state"
+        data-result="{{ result or '' }}"
+        data-active="{{ '1' if current_meal else '0' }}"
+        hidden
+      ></div>
+
+    </div>
+
+    <div class="kiosk-footer">
+      SISTEMA DE CONTROLO E VALIDAÇÃO DE REFEIÇÕES
+    </div>
+
+  </div>
 </div>
 
 <script>
-  // Beeps sem ficheiros: Web Audio API
   function playToneSequence(steps) {
     try {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const ctx = new (
+        window.AudioContext || window.webkitAudioContext
+      )();
+
       let t = ctx.currentTime;
+
       steps.forEach(([freq, dur]) => {
+        if (freq === 0) {
+          t += dur / 1000;
+          return;
+        }
+
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
+
         osc.type = 'sine';
         osc.frequency.setValueAtTime(freq, t);
         gain.gain.setValueAtTime(0.15, t);
+
         osc.connect(gain).connect(ctx.destination);
+
         osc.start(t);
         t += dur / 1000;
         osc.stop(t);
       });
+
+      setTimeout(() => ctx.close(), 1500);
+
     } catch (_) {
-      // silêncio se o browser não suportar
+      // Silêncio se o browser não suportar áudio
     }
   }
 
   function successBeep() {
-    // dois "pings" rápidos e agudos
-    playToneSequence([[880, 160], [0, 60], [990, 160]]);
+    playToneSequence([
+      [880, 160],
+      [0, 60],
+      [990, 160]
+    ]);
   }
+
   function errorBeep() {
-    // dois tons graves
-    playToneSequence([[220, 220], [0, 80], [180, 220]]);
+    playToneSequence([
+      [220, 220],
+      [0, 80],
+      [180, 220]
+    ]);
   }
 
   document.addEventListener('DOMContentLoaded', () => {
+
     const state = document.getElementById('kiosk-state');
     const btn = document.getElementById('validate-btn');
+    const input = document.getElementById('user_id');
 
     if (!state || !btn) return;
 
-    const result = state.dataset.result;   // 'green' | 'red' | ''
+    const result = state.dataset.result;
     const active = state.dataset.active === '1';
 
-    // Som consoante o resultado do POST anterior
     if (result === 'green') {
       successBeep();
-      // Cooldown de 5s após sucesso
+
       btn.disabled = true;
-      const original = btn.textContent.trim();
-      btn.textContent = 'Validado!';
+      btn.textContent = '✓ VALIDADO!';
+
+      // Reativar o botão após a validação
       setTimeout(() => {
-        // só reativa se ainda existir refeição ativa
         if (active) {
           btn.disabled = false;
-          btn.textContent = original;
+          btn.textContent = 'VALIDAR REFEIÇÃO →';
         }
-      }, 1);
+      }, 1000);
+
     } else if (result === 'red') {
       errorBeep();
-      // Sem cooldown no erro
     }
 
-    // Se não houver refeição ativa, o botão já veio disabled via Jinja.
-    // (mantemos assim para não permitir cliques fora da janela)
+    // Foco automático no campo para a próxima validação
+    if (active && input) {
+      input.focus();
+      input.select();
+    }
+
   });
 </script>
+
 {% endblock %}
