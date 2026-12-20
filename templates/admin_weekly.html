@@ -1,46 +1,286 @@
 {% extends 'base.html' %}
 {% block content %}
-<h3 class="mb-3">Faltas Semanais</h3>
-<p class="text-muted">
-  Semana: <strong>{{ week_start.strftime('%d/%m/%Y') }}</strong> (SÁB) a
-  <strong>{{ week_end.strftime('%d/%m/%Y') }}</strong> (SEX)
-</p>
 
-<div class="d-flex gap-2 mb-3">
-  <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('routes.admin_weekly', anchor=prev_anchor) }}">← Semana anterior</a>
-  <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('routes.admin_weekly', anchor=next_anchor) }}">Semana seguinte →</a>
-  <a class="btn btn-outline-dark btn-sm" href="{{ url_for('routes.admin_dashboard', date=week_start.strftime('%Y-%m-%d')) }}">Voltar ao dashboard</a>
-</div>
+<style>
+    .weekly-page {
+        padding-bottom: 30px;
+    }
 
-<div class="row g-4">
-  <div class="col-lg-6">
-    <div class="card shadow-sm">
-      <div class="card-header">TOP 50</div>
-      <div class="table-responsive">
-        <table class="table table-sm mb-0">
-          <thead>
-            <tr>
-              <th>Classificação</th>
-              <th>Nº OB</th>
-              <th>Faltas</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% if top_rows %}
-              {% for row in top_rows %}
-              <tr>
-                <td>{{ loop.index }}</td>
-                <td>{{ row.display }} </td>
-                <td>{{ row.absences }}</td>
-              </tr>
-              {% endfor %}
-            {% else %}
-              <tr><td colspan="3" class="text-center text-muted">Sem faltas nesta semana 🎉</td></tr>
-            {% endif %}
-          </tbody>
-        </table>
-      </div>
+    .weekly-header {
+        background: linear-gradient(135deg, #102d4f, #1d4975);
+        color: white;
+        border-radius: 16px;
+        padding: 26px 28px;
+        margin-bottom: 22px;
+        box-shadow: 0 6px 18px rgba(16, 45, 79, 0.15);
+    }
+
+    .weekly-header h3 {
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .weekly-header p {
+        margin: 0;
+        color: rgba(255,255,255,0.82);
+    }
+
+    .weekly-header strong {
+        color: white;
+    }
+
+    .weekly-navigation {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 25px;
+    }
+
+    .weekly-navigation .btn {
+        border-radius: 8px;
+        font-weight: 600;
+        padding: 8px 14px;
+    }
+
+    .weekly-card {
+        background: white;
+        border: 1px solid #e8edf2;
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    }
+
+    .weekly-card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 20px 22px;
+        background: #f7f9fc;
+        border-bottom: 1px solid #e8edf2;
+    }
+
+    .weekly-card-header h5 {
+        color: #173d63;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .weekly-card-header span {
+        background: #e4edf6;
+        color: #173d63;
+        font-size: 0.8rem;
+        font-weight: 700;
+        padding: 6px 11px;
+        border-radius: 20px;
+    }
+
+    .weekly-table {
+        margin-bottom: 0;
+        vertical-align: middle;
+    }
+
+    .weekly-table thead th {
+        background: #ffffff;
+        color: #667085;
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        font-weight: 700;
+        padding: 14px 18px;
+        border-bottom: 1px solid #e8edf2;
+        white-space: nowrap;
+    }
+
+    .weekly-table tbody td {
+        padding: 13px 18px;
+        border-color: #edf0f3;
+    }
+
+    .weekly-table tbody tr:hover {
+        background: #f7f9fc;
+    }
+
+    .rank-number {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: #edf2f7;
+        color: #526579;
+        font-weight: 700;
+        font-size: 0.85rem;
+    }
+
+    .rank-first {
+        background: #fff0c2;
+        color: #946200;
+    }
+
+    .rank-second {
+        background: #e9edf2;
+        color: #536273;
+    }
+
+    .rank-third {
+        background: #f7e4d7;
+        color: #98552d;
+    }
+
+    .user-number {
+        font-weight: 700;
+        color: #173d63;
+    }
+
+    .absence-count {
+        display: inline-block;
+        min-width: 38px;
+        text-align: center;
+        padding: 6px 10px;
+        border-radius: 7px;
+        background: #fff0ee;
+        color: #bd382c;
+        font-weight: 700;
+    }
+
+    .weekly-empty {
+        padding: 45px 20px;
+        text-align: center;
+        color: #667085;
+    }
+
+    .weekly-empty h5 {
+        color: #198754;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    @media (max-width: 576px) {
+        .weekly-header {
+            padding: 22px 18px;
+        }
+
+        .weekly-navigation {
+            flex-direction: column;
+        }
+
+        .weekly-navigation .btn {
+            width: 100%;
+        }
+
+        .weekly-card-header {
+            padding: 16px;
+        }
+
+        .weekly-table thead th,
+        .weekly-table tbody td {
+            padding: 12px 10px;
+        }
+    }
+</style>
+
+<div class="weekly-page">
+
+    <!-- CABEÇALHO -->
+    <div class="weekly-header">
+        <h3>Faltas Semanais</h3>
+        <p>
+            Classificação dos utilizadores com maior número de faltas às refeições.
+        </p>
+        <p class="mt-2">
+            Semana:
+            <strong>{{ week_start.strftime('%d/%m/%Y') }}</strong>
+            (SÁB) a
+            <strong>{{ week_end.strftime('%d/%m/%Y') }}</strong>
+            (SEX)
+        </p>
     </div>
-  </div>
+
+    <!-- NAVEGAÇÃO -->
+    <div class="weekly-navigation">
+
+        <a class="btn btn-outline-secondary btn-sm"
+           href="{{ url_for('routes.admin_weekly', anchor=prev_anchor) }}">
+            ← Semana anterior
+        </a>
+
+        <a class="btn btn-outline-secondary btn-sm"
+           href="{{ url_for('routes.admin_weekly', anchor=next_anchor) }}">
+            Semana seguinte →
+        </a>
+
+        <a class="btn btn-outline-dark btn-sm"
+           href="{{ url_for('routes.admin_dashboard', date=week_start.strftime('%Y-%m-%d')) }}">
+            ← Voltar ao Dashboard
+        </a>
+
+    </div>
+
+    <!-- CLASSIFICAÇÃO -->
+    <div class="weekly-card">
+
+        <div class="weekly-card-header">
+            <h5>Classificação de faltas</h5>
+            <span>TOP 50</span>
+        </div>
+
+        {% if top_rows %}
+
+            <div class="table-responsive">
+                <table class="table weekly-table">
+
+                    <thead>
+                        <tr>
+                            <th style="width: 25%;">Classificação</th>
+                            <th>Nº OB</th>
+                            <th class="text-end">Total de faltas</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for row in top_rows %}
+                            <tr>
+
+                                <td>
+                                    {% if loop.index == 1 %}
+                                        <span class="rank-number rank-first">1</span>
+                                    {% elif loop.index == 2 %}
+                                        <span class="rank-number rank-second">2</span>
+                                    {% elif loop.index == 3 %}
+                                        <span class="rank-number rank-third">3</span>
+                                    {% else %}
+                                        <span class="rank-number">{{ loop.index }}</span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    <span class="user-number">{{ row.display }}</span>
+                                </td>
+
+                                <td class="text-end">
+                                    <span class="absence-count">{{ row.absences }}</span>
+                                </td>
+
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+        {% else %}
+
+            <div class="weekly-empty">
+                <h5>Excelente semana!</h5>
+                <p class="mb-0">Não foram registadas faltas às refeições nesta semana.</p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
 </div>
+
 {% endblock %}
