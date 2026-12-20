@@ -23,10 +23,21 @@
 
     <style>
         body {
-            background-color: #f3f5f8;
-            min-height: 100vh;
-            color: #263445;
-        }
+        min-height: 100vh;
+        color: #263445;
+
+        background-image:
+            linear-gradient(
+                rgba(243, 245, 248, 0.78),
+                rgba(243, 245, 248, 0.78)
+        ),
+        url("{{ url_for('static', filename='romenia.jpg') }}");
+
+        background-size: cover;
+        background-position: center center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+    }
 
         /* NAVEGAÇÃO */
         .main-navbar {
