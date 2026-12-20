@@ -1,51 +1,293 @@
 {% extends 'base.html' %}
 {% block content %}
 
+<style>
+    .dashboard-page {
+        padding-bottom: 30px;
+    }
 
+    .dashboard-header {
+        background: linear-gradient(135deg, #102d4f, #1d4975);
+        color: white;
+        border-radius: 16px;
+        padding: 25px 28px;
+        margin-bottom: 25px;
+        box-shadow: 0 6px 18px rgba(16, 45, 79, 0.15);
+    }
 
-<div class="d-flex align-items-center justify-content-between mb-3">
-  <h3 class="mb-0"><strong>Dashboard</strong> </h3>
-  <a class="btn btn-outline-dark btn-sm" href="{{ url_for('routes.admin_weekly') }}">Estatísticas Semanais</a>
-  <form class="d-flex gap-2" method="get" action="{{ url_for('routes.admin_dashboard') }}">
-    <input type="date" class="form-control" name="date" value="{{ day.strftime('%Y-%m-%d') }}">
-    <button class="btn btn-outline-primary">Ir</button>
-  </form>
+    .dashboard-header h3 {
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+
+    .dashboard-header p {
+        margin: 0;
+        color: rgba(255,255,255,0.8);
+        font-size: 0.95rem;
+    }
+
+    .dashboard-header .btn {
+        border-radius: 8px;
+        font-weight: 600;
+    }
+
+    .date-selector {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: white;
+        padding: 6px;
+        border-radius: 10px;
+    }
+
+    .date-selector input {
+        border: none;
+        box-shadow: none !important;
+        min-width: 145px;
+    }
+
+    .date-selector button {
+        border-radius: 7px;
+        font-weight: 600;
+    }
+
+    .dashboard-section-title {
+        font-weight: 700;
+        color: #173d63;
+        margin-bottom: 18px;
+    }
+
+    .meal-card {
+        background: white;
+        border: 1px solid #e8edf2;
+        border-radius: 14px;
+        padding: 22px;
+        height: 100%;
+        box-shadow: 0 4px 14px rgba(0,0,0,0.045);
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .meal-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    }
+
+    .meal-card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding-bottom: 15px;
+        margin-bottom: 18px;
+        border-bottom: 1px solid #edf0f3;
+    }
+
+    .meal-card-header h5 {
+        color: #173d63;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .meal-label {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: #526579;
+        background: #edf2f7;
+        border-radius: 20px;
+        padding: 5px 10px;
+        white-space: nowrap;
+    }
+
+    .meal-stat {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 13px;
+        border-radius: 9px;
+        margin-bottom: 10px;
+        background: #f7f9fb;
+    }
+
+    .meal-stat span {
+        color: #526579;
+        font-size: 0.9rem;
+    }
+
+    .meal-stat strong {
+        color: #173d63;
+        font-size: 1.15rem;
+        font-weight: 700;
+    }
+
+    .stat-consumed {
+        background: #edf7f0;
+    }
+
+    .stat-consumed strong {
+        color: #198754;
+    }
+
+    .stat-absence {
+        background: #fff3f1;
+    }
+
+    .stat-absence strong {
+        color: #c0392b;
+    }
+
+    .stat-waste {
+        background: #fff8e8;
+    }
+
+    .stat-waste strong {
+        color: #a66a00;
+    }
+
+    .meal-card-footer {
+        margin-top: 18px;
+    }
+
+    .meal-card-footer .btn {
+        width: 100%;
+        border-radius: 8px;
+        font-weight: 600;
+        padding: 9px;
+    }
+
+    .dashboard-empty {
+        background: white;
+        border: 1px dashed #cbd5df;
+        border-radius: 12px;
+        padding: 30px;
+        text-align: center;
+        color: #667085;
+    }
+
+    @media (max-width: 768px) {
+        .dashboard-header {
+            padding: 22px 18px;
+        }
+
+        .dashboard-header-content {
+            flex-direction: column;
+            align-items: stretch !important;
+        }
+
+        .dashboard-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .date-selector {
+            width: 100%;
+        }
+
+        .date-selector input {
+            flex: 1;
+            min-width: 0;
+        }
+    }
+</style>
+
+<div class="dashboard-page">
+
+    <!-- CABEÇALHO -->
+    <div class="dashboard-header">
+        <div class="dashboard-header-content d-flex align-items-center justify-content-between gap-3">
+
+            <div>
+                <h3>Dashboard</h3>
+                <p>Gestão diária de refeições, consumos e faltas</p>
+            </div>
+
+            <div class="dashboard-actions d-flex align-items-center gap-2">
+
+                <a class="btn btn-light btn-sm"
+                   href="{{ url_for('routes.admin_weekly') }}">
+                    Estatísticas Semanais
+                </a>
+
+                <form class="date-selector"
+                      method="get"
+                      action="{{ url_for('routes.admin_dashboard') }}">
+
+                    <input type="date"
+                           class="form-control form-control-sm"
+                           name="date"
+                           value="{{ day.strftime('%Y-%m-%d') }}">
+
+                    <button class="btn btn-primary btn-sm" type="submit">
+                        Ir
+                    </button>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- DATA SELECIONADA -->
+    <h5 class="dashboard-section-title">
+        Dados relativos ao dia {{ day.strftime('%d-%m-%Y') }}
+    </h5>
+
+    <!-- CARTÕES DAS REFEIÇÕES -->
+    {% if cards %}
+        <div class="row g-3">
+
+            {% for c in cards %}
+                <div class="col-12 col-md-6 col-xl-4">
+
+                    <div class="meal-card">
+
+                        <div class="meal-card-header">
+                            <h5>{{ c.meal.name }}</h5>
+                            <span class="meal-label">Resumo diário</span>
+                        </div>
+
+                        <div class="meal-stat">
+                            <span>Refeições marcadas</span>
+                            <strong>{{ c.expected }}</strong>
+                        </div>
+
+                        <div class="meal-stat stat-consumed">
+                            <span>Refeições consumidas</span>
+                            <strong>{{ c.present }}</strong>
+                        </div>
+
+                        <div class="meal-stat stat-absence">
+                            <span>Faltas</span>
+                            <strong>{{ c.absences }}</strong>
+                        </div>
+
+                        <div class="meal-stat stat-waste">
+                            <span>Desperdício</span>
+                            <strong>{{ '%.1f'|format(c.faltas_pct) }}%</strong>
+                        </div>
+
+                        <div class="meal-card-footer">
+                            <a class="btn btn-outline-primary"
+                               href="{{ url_for('routes.admin_absences', date=day.strftime('%Y-%m-%d'), meal_id=c.meal.id) }}">
+                                Quem faltou?
+                            </a>
+                        </div>
+
+                    </div>
+
+                </div>
+            {% endfor %}
+
+        </div>
+    {% else %}
+        <div class="dashboard-empty">
+            <h5>Sem dados disponíveis</h5>
+            <p class="mb-0">Não existem refeições registadas para este dia.</p>
+        </div>
+    {% endif %}
+
 </div>
 
-
-
-<div class="card p-3 mb-3">
-  <h5 class="mb-3">Dados relativos ao dia {{ day.strftime('%d-%m-%Y') }}</h5>
-  <div class="table-responsive">
-    <table class="table table-sm align-middle">
-      <thead>
-        <tr>
-          <th>Refeição</th>
-          <th class="text-end">Refeições Marcadas</th>
-          <th class="text-end">Refeições Consumidas</th>
-          <th class="text-end">Faltas</th>
-          <th class="text-end">Desperdício [%]</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for c in cards %}
-          <tr>
-            <td>{{ c.meal.name }}</td>
-            <td class="text-end">{{ c.expected }}</td>
-            <td class="text-end">{{ c.present }}</td>
-            <td class="text-end">{{ c.absences }}</td>
-            <td class="text-end">{{ '%.1f'|format(c.faltas_pct) }}%</td>
-            <td class="text-end">
-              <a class="btn btn-sm btn-outline-secondary"
-                 href="{{ url_for('routes.admin_absences', date=day.strftime('%Y-%m-%d'), meal_id=c.meal.id) }}">
-                Quem faltou?
-              </a>
-            </td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-</div>
+{% endblock %}
 
 {% endblock %}
