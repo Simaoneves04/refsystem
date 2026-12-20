@@ -1,22 +1,245 @@
+```html
 {% extends 'base.html' %}
 {% block content %}
-<div class="d-flex align-items-center justify-content-between mb-3">
-  <h3 class="mb-0">Faltaram à {{ meal.name }} de dia {{ day.strftime('%d-%m-%Y') }}</h3>
-  <a class="btn btn-outline-secondary" href="{{ url_for('routes.admin_dashboard', date=day.strftime('%Y-%m-%d')) }}">Dashboard</a>
+
+<style>
+    .absences-page {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding-bottom: 30px;
+    }
+
+    .absences-header {
+        background: linear-gradient(135deg, #142d4e, #244c75);
+        color: white;
+        border-radius: 16px;
+        padding: 25px 28px;
+        margin-bottom: 25px;
+        box-shadow: 0 5px 16px rgba(0, 0, 0, 0.10);
+    }
+
+    .absences-header h3 {
+        font-weight: 700;
+        margin: 0;
+        font-size: 1.45rem;
+    }
+
+    .absences-header .subtitle {
+        color: rgba(255,255,255,0.75);
+        font-size: 0.9rem;
+        margin-top: 7px;
+    }
+
+    .dashboard-btn {
+        background: rgba(255,255,255,0.12);
+        color: white;
+        border: 1px solid rgba(255,255,255,0.35);
+        border-radius: 9px;
+        padding: 9px 16px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: 0.2s;
+        white-space: nowrap;
+    }
+
+    .dashboard-btn:hover {
+        background: white;
+        color: #142d4e;
+    }
+
+    .absences-card {
+        background: white;
+        border: 1px solid #e5eaf0;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 4px 14px rgba(0,0,0,0.045);
+    }
+
+    .card-heading {
+        padding: 20px 24px;
+        border-bottom: 1px solid #e9edf2;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .card-heading h5 {
+        margin: 0;
+        color: #203750;
+        font-weight: 700;
+        font-size: 1.05rem;
+    }
+
+    .absence-count {
+        background: #fff0ef;
+        color: #bd3939;
+        border-radius: 20px;
+        padding: 6px 13px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .absences-table {
+        margin: 0;
+    }
+
+    .absences-table thead th {
+        background: #f5f7fa;
+        color: #536477;
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 14px 24px;
+        border-bottom: 1px solid #e5eaf0;
+    }
+
+    .absences-table tbody td {
+        padding: 15px 24px;
+        vertical-align: middle;
+        color: #263b50;
+        font-weight: 600;
+        border-bottom: 1px solid #edf0f4;
+    }
+
+    .absences-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .absences-table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .ob-number {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 55px;
+        padding: 6px 12px;
+        background: #edf2f8;
+        color: #244c75;
+        border-radius: 7px;
+        font-weight: 700;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 55px 20px;
+    }
+
+    .empty-icon {
+        font-size: 3rem;
+        margin-bottom: 15px;
+    }
+
+    .empty-state h5 {
+        color: #198754;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .empty-state p {
+        color: #778596;
+        margin: 0;
+        font-size: 0.95rem;
+    }
+
+    @media (max-width: 576px) {
+        .absences-header {
+            padding: 20px;
+        }
+
+        .absences-header h3 {
+            font-size: 1.1rem;
+            line-height: 1.5;
+        }
+
+        .absences-header .d-flex {
+            align-items: flex-start !important;
+            flex-direction: column;
+        }
+
+        .dashboard-btn {
+            width: 100%;
+            text-align: center;
+        }
+
+        .card-heading {
+            padding: 16px;
+        }
+
+        .absences-table thead th,
+        .absences-table tbody td {
+            padding: 13px 16px;
+        }
+    }
+</style>
+
+<div class="absences-page">
+
+    <!-- CABEÇALHO -->
+    <div class="absences-header">
+        <div class="d-flex align-items-center justify-content-between gap-3">
+            <div>
+                <h3>Registo de Faltas</h3>
+                <div class="subtitle">
+                    {{ meal.name }} · {{ day.strftime('%d-%m-%Y') }}
+                </div>
+            </div>
+
+            <a class="dashboard-btn"
+               href="{{ url_for('routes.admin_dashboard', date=day.strftime('%Y-%m-%d')) }}">
+                ← Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- LISTAGEM DE FALTAS -->
+    <div class="absences-card">
+
+        {% if absent_users %}
+
+            <div class="card-heading">
+                <h5>Militares em falta</h5>
+                <span class="absence-count">
+                    {{ absent_users|length }} faltas
+                </span>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table absences-table">
+                    <thead>
+                        <tr>
+                            <th>N.º OB</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for uid in absent_users %}
+                            <tr>
+                                <td>
+                                    <span class="ob-number">{{ uid }}</span>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+                <div class="empty-icon">🎉</div>
+                <h5>Ninguém faltou!</h5>
+                <p>Todos os militares previstos compareceram a esta refeição.</p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
 </div>
 
-<div class="card p-3">
-  {% if absent_users %}
-    <table class="table table-sm">
-      <thead><tr><th>Nº OB</th></tr></thead>
-      <tbody>
-        {% for uid in absent_users %}
-          <tr><td>{{ uid }}</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  {% else %}
-    <div class="text-muted">Ninguém faltou à Refeição 🎉</div>
-  {% endif %}
-</div>
 {% endblock %}
+```
