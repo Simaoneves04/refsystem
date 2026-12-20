@@ -1,244 +1,249 @@
+
 {% extends 'base.html' %}
 {% block content %}
 
 <style>
-    .absences-page {
-        max-width: 1100px;
-        margin: 0 auto;
-        padding-bottom: 30px;
-    }
-
-    .absences-header {
-        background: linear-gradient(135deg, #142d4e, #244c75);
-        color: white;
-        border-radius: 16px;
-        padding: 25px 28px;
-        margin-bottom: 25px;
-        box-shadow: 0 5px 16px rgba(0, 0, 0, 0.10);
-    }
-
-    .absences-header h3 {
-        font-weight: 700;
-        margin: 0;
-        font-size: 1.45rem;
-    }
-
-    .absences-header .subtitle {
-        color: rgba(255,255,255,0.75);
-        font-size: 0.9rem;
-        margin-top: 7px;
-    }
-
-    .dashboard-btn {
-        background: rgba(255,255,255,0.12);
-        color: white;
-        border: 1px solid rgba(255,255,255,0.35);
-        border-radius: 9px;
-        padding: 9px 16px;
-        text-decoration: none;
-        font-weight: 600;
-        transition: 0.2s;
-        white-space: nowrap;
-    }
-
-    .dashboard-btn:hover {
-        background: white;
-        color: #142d4e;
-    }
-
-    .absences-card {
-        background: white;
-        border: 1px solid #e5eaf0;
-        border-radius: 15px;
-        overflow: hidden;
-        box-shadow: 0 4px 14px rgba(0,0,0,0.045);
-    }
-
-    .card-heading {
-        padding: 20px 24px;
-        border-bottom: 1px solid #e9edf2;
+    .login-page {
+        min-height: 75vh;
         display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
-    }
-
-    .card-heading h5 {
-        margin: 0;
-        color: #203750;
-        font-weight: 700;
-        font-size: 1.05rem;
-    }
-
-    .absence-count {
-        background: #fff0ef;
-        color: #bd3939;
-        border-radius: 20px;
-        padding: 6px 13px;
-        font-size: 0.85rem;
-        font-weight: 700;
-        white-space: nowrap;
-    }
-
-    .absences-table {
-        margin: 0;
-    }
-
-    .absences-table thead th {
-        background: #f5f7fa;
-        color: #536477;
-        font-size: 0.78rem;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        padding: 14px 24px;
-        border-bottom: 1px solid #e5eaf0;
-    }
-
-    .absences-table tbody td {
-        padding: 15px 24px;
-        vertical-align: middle;
-        color: #263b50;
-        font-weight: 600;
-        border-bottom: 1px solid #edf0f4;
-    }
-
-    .absences-table tbody tr:last-child td {
-        border-bottom: none;
-    }
-
-    .absences-table tbody tr:hover {
-        background: #f8fafc;
-    }
-
-    .ob-number {
-        display: inline-flex;
         align-items: center;
         justify-content: center;
-        min-width: 55px;
-        padding: 6px 12px;
-        background: #edf2f8;
-        color: #244c75;
-        border-radius: 7px;
-        font-weight: 700;
+        padding: 35px 15px;
     }
 
-    .empty-state {
+    .login-container {
+        width: 100%;
+        max-width: 460px;
+    }
+
+    .login-card {
+        background: white;
+        border: 1px solid #e5eaf0;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+    }
+
+    .login-header {
+        background: linear-gradient(135deg, #142d4e, #244c75);
+        color: white;
         text-align: center;
-        padding: 55px 20px;
+        padding: 35px 25px 30px;
     }
 
-    .empty-icon {
-        font-size: 3rem;
-        margin-bottom: 15px;
+    .login-icon {
+        width: 75px;
+        height: 75px;
+        margin: 0 auto 17px;
+        background: rgba(255,255,255,0.12);
+        border: 1px solid rgba(255,255,255,0.2);
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.2rem;
     }
 
-    .empty-state h5 {
-        color: #198754;
+    .login-header h3 {
         font-weight: 700;
+        margin: 0;
+        font-size: 1.5rem;
+    }
+
+    .login-header p {
+        margin: 9px 0 0;
+        color: rgba(255,255,255,0.75);
+        font-size: 0.9rem;
+    }
+
+    .login-body {
+        padding: 30px;
+    }
+
+    .login-label {
+        display: block;
+        color: #34495e;
+        font-weight: 650;
+        font-size: 0.9rem;
         margin-bottom: 8px;
     }
 
-    .empty-state p {
-        color: #778596;
-        margin: 0;
-        font-size: 0.95rem;
+    .login-input {
+        width: 100%;
+        min-height: 52px;
+        border: 1px solid #dce3eb;
+        border-radius: 10px;
+        padding: 12px 15px;
+        font-size: 1rem;
+        transition: 0.2s;
+        background: #fbfcfe;
+    }
+
+    .login-input:focus {
+        outline: none;
+        border-color: #244c75;
+        box-shadow: 0 0 0 3px rgba(36,76,117,0.12);
+        background: white;
+    }
+
+    .login-input::placeholder {
+        color: #a0aab6;
+    }
+
+    .login-group {
+        margin-bottom: 20px;
+    }
+
+    .login-submit {
+        width: 100%;
+        min-height: 52px;
+        background: linear-gradient(135deg, #1d4167, #2d5d8c);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 1rem;
+        font-weight: 700;
+        margin-top: 5px;
+        transition: 0.2s;
+    }
+
+    .login-submit:hover {
+        background: #142d4e;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(20,45,78,0.2);
+    }
+
+    .login-error {
+        background: #fff0ef;
+        color: #bd3939;
+        border: 1px solid #f3d0cd;
+        border-radius: 9px;
+        padding: 12px 14px;
+        margin-top: 18px;
+        font-size: 0.9rem;
+    }
+
+    .login-footer {
+        border-top: 1px solid #edf0f4;
+        background: #f8fafc;
+        padding: 20px 30px;
+        text-align: center;
+    }
+
+    .admin-link {
+        color: #536477;
+        text-decoration: none;
+        font-size: 0.9rem;
+        font-weight: 600;
+        transition: 0.2s;
+    }
+
+    .admin-link:hover {
+        color: #244c75;
+        text-decoration: underline;
     }
 
     @media (max-width: 576px) {
-        .absences-header {
-            padding: 20px;
+        .login-page {
+            padding: 20px 10px;
         }
 
-        .absences-header h3 {
-            font-size: 1.1rem;
-            line-height: 1.5;
+        .login-header {
+            padding: 28px 20px;
         }
 
-        .absences-header .d-flex {
-            align-items: flex-start !important;
-            flex-direction: column;
+        .login-body {
+            padding: 24px 20px;
         }
 
-        .dashboard-btn {
-            width: 100%;
-            text-align: center;
-        }
-
-        .card-heading {
-            padding: 16px;
-        }
-
-        .absences-table thead th,
-        .absences-table tbody td {
-            padding: 13px 16px;
+        .login-footer {
+            padding: 18px 20px;
         }
     }
 </style>
 
-<div class="absences-page">
+<div class="login-page">
+    <div class="login-container">
 
-    <!-- CABEÇALHO -->
-    <div class="absences-header">
-        <div class="d-flex align-items-center justify-content-between gap-3">
-            <div>
-                <h3>Registo de Faltas</h3>
-                <div class="subtitle">
-                    {{ meal.name }} · {{ day.strftime('%d-%m-%Y') }}
-                </div>
+        <div class="login-card">
+
+            <!-- CABEÇALHO -->
+            <div class="login-header">
+                <div class="login-icon">🍽️</div>
+
+                <h3>Marcação de Refeições</h3>
+
+                <p>Acesso reservado a utilizadores autorizados</p>
             </div>
 
-            <a class="dashboard-btn"
-               href="{{ url_for('routes.admin_dashboard', date=day.strftime('%Y-%m-%d')) }}">
-                ← Dashboard
-            </a>
+            <!-- FORMULÁRIO DE LOGIN -->
+            <div class="login-body">
+
+                <form action="{{ url_for('routes.mark') }}" method="get">
+
+                    <div class="login-group">
+                        <label class="login-label" for="user_id">
+                            Número de OB
+                        </label>
+
+                        <input
+                            id="user_id"
+                            class="login-input"
+                            type="number"
+                            min="1"
+                            max="202"
+                            name="user_id"
+                            placeholder="Introduza o seu número OB"
+                            required
+                        >
+                    </div>
+
+                    <div class="login-group">
+                        <label class="login-label" for="pin">
+                            PIN de acesso
+                        </label>
+
+                        <input
+                            id="pin"
+                            class="login-input"
+                            type="password"
+                            name="pin"
+                            placeholder="Introduza o PIN de 4 dígitos"
+                            required
+                            maxlength="4"
+                            pattern="\d{4}"
+                            inputmode="numeric"
+                            autocomplete="current-password"
+                        >
+                    </div>
+
+                    <button type="submit" class="login-submit">
+                        ENTRAR →
+                    </button>
+
+                    {% if error %}
+                        <div class="login-error">
+                            <strong>Não foi possível iniciar sessão.</strong><br>
+                            {{ error }}
+                        </div>
+                    {% endif %}
+
+                </form>
+
+            </div>
+
+            <!-- ACESSO DE ADMINISTRADOR -->
+            <div class="login-footer">
+                <a class="admin-link" href="{{ url_for('auth.login') }}">
+                    <span>⚙️</span> Acesso de Administrador
+                </a>
+            </div>
+
         </div>
-    </div>
-
-    <!-- LISTAGEM DE FALTAS -->
-    <div class="absences-card">
-
-        {% if absent_users %}
-
-            <div class="card-heading">
-                <h5>Militares em falta</h5>
-                <span class="absence-count">
-                    {{ absent_users|length }} faltas
-                </span>
-            </div>
-
-            <div class="table-responsive">
-                <table class="table absences-table">
-                    <thead>
-                        <tr>
-                            <th>N.º OB</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        {% for uid in absent_users %}
-                            <tr>
-                                <td>
-                                    <span class="ob-number">{{ uid }}</span>
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-
-        {% else %}
-
-            <div class="empty-state">
-                <div class="empty-icon">🎉</div>
-                <h5>Ninguém faltou!</h5>
-                <p>Todos os militares previstos compareceram a esta refeição.</p>
-            </div>
-
-        {% endif %}
 
     </div>
-
 </div>
 
 {% endblock %}
+
 
