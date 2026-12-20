@@ -1,17 +1,169 @@
+
 {% extends 'base.html' %}
 {% block content %}
-<div class="card p-4 mx-auto" style="max-width:420px">
-  <h3 class="mb-3">Login Administração</h3>
-  <form method="post">
-    <div class="mb-3">
-      <label class="form-label">Username</label>
-      <input required class="form-control" name="username" autocomplete="username">
+
+<style>
+    .admin-login-page {
+        min-height: 75vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 35px 15px;
+    }
+
+    .admin-login-card {
+        width: 100%;
+        max-width: 440px;
+        background: #ffffff;
+        border: none;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 12px 35px rgba(0, 0, 0, 0.12);
+    }
+
+    .admin-login-header {
+        background: linear-gradient(135deg, #102d4f, #1d4975);
+        color: white;
+        text-align: center;
+        padding: 35px 25px 30px;
+    }
+
+    .admin-login-header img {
+        width: 105px;
+        height: 105px;
+        object-fit: contain;
+        display: block;
+        margin: 0 auto 18px;
+    }
+
+    .admin-login-header h3 {
+        font-weight: 700;
+        margin-bottom: 8px;
+        letter-spacing: 0.3px;
+    }
+
+    .admin-login-header p {
+        margin: 0;
+        font-size: 0.9rem;
+        color: rgba(255,255,255,0.8);
+    }
+
+    .admin-login-body {
+        padding: 30px;
+    }
+
+    .admin-login-body .form-label {
+        font-weight: 600;
+        color: #344054;
+        margin-bottom: 7px;
+    }
+
+    .admin-login-body .form-control {
+        min-height: 48px;
+        border-radius: 9px;
+        border: 1px solid #d0d5dd;
+        padding: 10px 13px;
+    }
+
+    .admin-login-body .form-control:focus {
+        border-color: #1d4975;
+        box-shadow: 0 0 0 3px rgba(29, 73, 117, 0.12);
+    }
+
+    .admin-login-button {
+        min-height: 49px;
+        border-radius: 9px;
+        background: #173d63;
+        border: none;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        transition: background 0.2s, transform 0.2s;
+    }
+
+    .admin-login-button:hover {
+        background: #102d4f;
+        transform: translateY(-1px);
+    }
+
+    .admin-login-footer {
+        text-align: center;
+        padding: 0 30px 25px;
+    }
+
+    .admin-login-footer a {
+        color: #526579;
+        text-decoration: none;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+
+    .admin-login-footer a:hover {
+        color: #173d63;
+        text-decoration: underline;
+    }
+
+    @media (max-width: 480px) {
+        .admin-login-body {
+            padding: 25px 22px;
+        }
+
+        .admin-login-header {
+            padding: 28px 20px;
+        }
+    }
+</style>
+
+<div class="admin-login-page">
+    <div class="admin-login-card">
+
+        <div class="admin-login-header">
+            <img src="{{ url_for('static', filename='10fnd.png') }}" alt="Emblema 10.º FND">
+
+            <h3>Administração</h3>
+            <p>Painel de gestão e controlo</p>
+        </div>
+
+        <div class="admin-login-body">
+
+            <form method="post">
+
+                <div class="mb-4">
+                    <label class="form-label">Username</label>
+                    <input
+                        required
+                        class="form-control"
+                        name="username"
+                        autocomplete="username"
+                        placeholder="Introduza o username"
+                    >
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">Password</label>
+                    <input
+                        required
+                        type="password"
+                        class="form-control"
+                        name="password"
+                        autocomplete="current-password"
+                        placeholder="Introduza a password"
+                    >
+                </div>
+
+                <button type="submit" class="btn btn-primary admin-login-button w-100">
+                    ENTRAR
+                </button>
+
+            </form>
+
+        </div>
+
+        <div class="admin-login-footer">
+            <a href="{{ url_for('routes.index') }}">← Voltar à página inicial</a>
+        </div>
+
     </div>
-    <div class="mb-3">
-      <label class="form-label">Password</label>
-      <input required type="password" class="form-control" name="password" autocomplete="current-password">
-    </div>
-    <button class="btn btn-primary w-100">Entrar</button>
-  </form>
 </div>
+
 {% endblock %}
+
