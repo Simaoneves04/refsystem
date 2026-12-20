@@ -29,8 +29,6 @@
       <a class="btn btn-outline-dark btn-sm" href="{{ url_for('routes.kiosk') }}">Quiosque</a>
     {% endif %}
     <a class="btn btn-outline-dark btn-sm" href="{{ url_for('auth.logout') }}">Sair</a>
-  {% else %}
-    <a class="btn btn-outline-dark btn-sm" href="{{ url_for('auth.admin_login') }}">Admin</a>
   {% endif %}
 </div>
 </nav>
