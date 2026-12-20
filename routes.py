@@ -42,7 +42,7 @@ def in_window(meal_time, now=None):
     return start <= now <= end
 
 def is_locked(day, meal_time, now=None, hours=48):
-    """True se (day + meal_time) estiver a menos de `hours` horas (bloqueado)."""
+    """True se (day + meal_time) estiver a menos de `hours` horas (Bloqueado)."""
     if now is None:
         now = datetime.now(APP_TZ)
     meal_dt = datetime.combine(day, meal_time, tzinfo=APP_TZ)
