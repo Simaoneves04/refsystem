@@ -1,58 +1,533 @@
+
 {% extends 'base.html' %}
 {% block content %}
-<h3 class="mb-3">Nº OB: {{ user_id }}</h3>
 
-<form method="post" action="{{ url_for('routes.mark') }}">
-  <input type="hidden" name="user_id" value="{{ user_id }}">
-  <input type="hidden" name="pin" value="{{ pin }}">  
+<style>
+  .reservation-wrapper {
+    max-width: 1150px;
+    margin: 30px auto;
+    padding: 0 12px 100px;
+  }
 
+  .reservation-header {
+    background: linear-gradient(135deg, #10243d, #1d4b73);
+    color: white;
+    padding: 30px;
+    border-radius: 18px;
+    margin-bottom: 25px;
+    box-shadow: 0 8px 25px rgba(16,36,61,.15);
+  }
 
-  <div class="table-responsive">
-    <table class="table table-sm align-middle bg-white shadow-sm">
-      <thead>
-        <tr>
-          <th>Data</th>
-          {% for meal in meals %}
-            <th class="meal-col">{{ meal.name }}</th>
-          {% endfor %}
-        </tr>
-      </thead>
-      <tbody>
-        {% for d in days %}
-        {% set weekend = d.weekday() >= 5 %}  {# 5=sábado, 6=domingo #}
-        {% set wd = weekdays[d.weekday()] %}
-        <tr class="{% if weekend %}weekend-row{% endif %}">
-          <td class="text-nowrap">
-            {{ d.strftime('%Y/%m/%d') }}
-            <small class="text-muted">({{ wd }})</small>
-          </td>
-          {% for meal in meals %}
-            {% set key = (d, meal.id) %}
-            {% set locked = key in locked_set %}
-            {% set is_canceled = key in canceled_set %}
-            <td class="meal-col {{ 'locked' if locked }}">
-              <div class="form-check d-inline-flex align-items-center gap-2">
-                <input class="form-check-input"
-                      type="checkbox"
-                      name="reservation"
-                      value="{{ d }}_{{ meal.id }}"
-                      id="chk_{{ d }}_{{ meal.id }}"
-                      {% if not is_canceled %}checked{% endif %}
-                      {% if locked %}disabled{% endif %}>
-                {% if locked %}<span class="badge text-bg-secondary badge-locked">bloqueado</span>{% endif %}
-              </div>
-            </td>
-          {% endfor %}
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+  .reservation-header h2 {
+    font-weight: 800;
+    letter-spacing: .5px;
+    margin-bottom: 8px;
+  }
+
+  .reservation-header p {
+    color: #c3d5e7;
+    margin: 0;
+    font-size: 14px;
+  }
+
+  .user-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.15);
+    padding: 10px 16px;
+    border-radius: 10px;
+    margin-top: 20px;
+  }
+
+  .user-badge strong {
+    font-size: 19px;
+  }
+
+  .reservation-info {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 25px;
+  }
+
+  .info-card {
+    background: white;
+    border: 1px solid #e8edf3;
+    border-radius: 13px;
+    padding: 17px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,.035);
+  }
+
+  .info-icon {
+    width: 43px;
+    height: 43px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .info-icon.blue {
+    background: #eaf2fb;
+  }
+
+  .info-icon.green {
+    background: #e7f7ed;
+  }
+
+  .info-icon.grey {
+    background: #edf0f3;
+  }
+
+  .info-card strong {
+    display: block;
+    font-size: 13px;
+    color: #27394b;
+  }
+
+  .info-card small {
+    color: #8793a0;
+    font-size: 11px;
+  }
+
+  .reservation-panel {
+    background: white;
+    border-radius: 16px;
+    border: 1px solid #e8edf3;
+    box-shadow: 0 5px 20px rgba(0,0,0,.045);
+    overflow: hidden;
+  }
+
+  .panel-header {
+    padding: 22px 25px;
+    border-bottom: 1px solid #edf0f4;
+  }
+
+  .panel-header h4 {
+    margin: 0;
+    color: #193550;
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  .panel-header p {
+    color: #8793a0;
+    font-size: 12px;
+    margin: 5px 0 0;
+  }
+
+  .table-responsive {
+    padding: 15px;
+  }
+
+  .reservation-table {
+    margin: 0;
+    border-collapse: separate;
+    border-spacing: 0 5px;
+    min-width: 550px;
+  }
+
+  .reservation-table thead th {
+    background: #f3f6fa;
+    color: #516477;
+    border: none;
+    padding: 14px 12px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .reservation-table thead th:first-child {
+    text-align: left;
+    border-radius: 9px 0 0 9px;
+  }
+
+  .reservation-table thead th:last-child {
+    border-radius: 0 9px 9px 0;
+  }
+
+  .reservation-table tbody td {
+    background: #fbfcfe;
+    border-top: 1px solid #edf0f4;
+    border-bottom: 1px solid #edf0f4;
+    padding: 13px 12px;
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  .reservation-table tbody td:first-child {
+    text-align: left;
+    border-left: 1px solid #edf0f4;
+    border-radius: 9px 0 0 9px;
+  }
+
+  .reservation-table tbody td:last-child {
+    border-right: 1px solid #edf0f4;
+    border-radius: 0 9px 9px 0;
+  }
+
+  .date-main {
+    font-weight: 800;
+    font-size: 13px;
+    color: #263d54;
+  }
+
+  .date-day {
+    display: block;
+    font-size: 11px;
+    color: #8b98a6;
+    margin-top: 3px;
+  }
+
+  .weekend-row td {
+    background: #f5f7fa !important;
+  }
+
+  .weekend-row .date-main {
+    color: #728397;
+  }
+
+  .meal-col {
+    min-width: 105px;
+  }
+
+  .reservation-table .form-check {
+    margin: 0;
+    padding: 0;
+    display: flex !important;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .reservation-table .form-check-input {
+    width: 23px;
+    height: 23px;
+    margin: 0;
+    float: none;
+    cursor: pointer;
+    border: 2px solid #bdc9d5;
+    transition: .2s;
+  }
+
+  .reservation-table .form-check-input:checked {
+    background-color: #20834b;
+    border-color: #20834b;
+  }
+
+  .reservation-table .form-check-input:focus {
+    box-shadow: 0 0 0 4px rgba(32,131,75,.12);
+  }
+
+  .reservation-table .form-check-input:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+  }
+
+  .locked {
+    background: #f0f2f5 !important;
+  }
+
+  .badge-locked {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: .3px;
+  }
+
+  .reservation-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    padding: 18px 25px;
+    border-top: 1px solid #edf0f4;
+    background: #fafbfd;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    color: #667789;
+  }
+
+  .legend-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+  }
+
+  .legend-green {
+    background: #20834b;
+  }
+
+  .legend-grey {
+    background: #aeb8c3;
+  }
+
+  .legend-white {
+    background: white;
+    border: 1px solid #bdc9d5;
+  }
+
+  .sticky-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    background: rgba(255,255,255,.96);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid #e8edf3;
+    padding: 17px 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 0;
+  }
+
+  .btn-save {
+    background: linear-gradient(135deg, #174b78, #2563a6);
+    border: none;
+    color: white;
+    padding: 12px 25px;
+    border-radius: 9px;
+    font-weight: 800;
+    font-size: 13px;
+    transition: .2s;
+  }
+
+  .btn-save:hover {
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(23,75,120,.2);
+  }
+
+  .btn-exit {
+    border-radius: 9px;
+    padding: 12px 22px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  @media (max-width: 700px) {
+    .reservation-wrapper {
+      margin-top: 15px;
+    }
+
+    .reservation-header {
+      padding: 23px 20px;
+    }
+
+    .reservation-info {
+      grid-template-columns: 1fr;
+      gap: 9px;
+    }
+
+    .info-card {
+      padding: 12px 15px;
+    }
+
+    .panel-header {
+      padding: 18px;
+    }
+
+    .table-responsive {
+      padding: 8px;
+    }
+
+    .sticky-actions {
+      padding: 13px;
+    }
+
+    .btn-save, .btn-exit {
+      padding: 12px 14px;
+      flex: 1;
+    }
+
+    .reservation-legend {
+      padding: 15px;
+      gap: 12px;
+    }
+  }
+</style>
+
+<div class="reservation-wrapper">
+
+  <!-- CABEÇALHO -->
+  <div class="reservation-header">
+    <h2>🍽️ Gestão de Refeições</h2>
+    <p>Consulte e gira as suas marcações de refeições.</p>
+
+    <div class="user-badge">
+      <span>👤</span>
+      <div>
+        <small style="display:block;color:#b9cce0;font-size:10px;">
+          NÚMERO DE ORDEM
+        </small>
+        <strong>OB {{ user_id }}</strong>
+      </div>
+    </div>
   </div>
 
-  <div class="sticky-actions">
-    <button class="btn btn-primary">Guardar alterações</button>
-    <a href="{{ url_for('routes.index') }}" class="btn btn-outline-secondary">Sair</a>
+  <!-- INFORMAÇÃO -->
+  <div class="reservation-info">
+
+    <div class="info-card">
+      <div class="info-icon blue">📅</div>
+      <div>
+        <strong>Planeamento</strong>
+        <small>Consulte os dias disponíveis</small>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <div class="info-icon green">✓</div>
+      <div>
+        <strong>Marcação ativa</strong>
+        <small>Refeições selecionadas</small>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <div class="info-icon grey">🔒</div>
+      <div>
+        <strong>Refeições bloqueadas</strong>
+        <small>Não permitem alterações</small>
+      </div>
+    </div>
+
   </div>
-</form>
+
+  <!-- TABELA DE MARCAÇÕES -->
+  <div class="reservation-panel">
+
+    <div class="panel-header">
+      <h4>As minhas refeições</h4>
+      <p>Selecione ou retire a seleção das refeições pretendidas.</p>
+    </div>
+
+    <form method="post" action="{{ url_for('routes.mark') }}">
+
+      <input type="hidden" name="user_id" value="{{ user_id }}">
+      <input type="hidden" name="pin" value="{{ pin }}">
+
+      <div class="table-responsive">
+        <table class="table align-middle reservation-table">
+
+          <thead>
+            <tr>
+              <th>Data</th>
+
+              {% for meal in meals %}
+                <th class="meal-col">{{ meal.name }}</th>
+              {% endfor %}
+
+            </tr>
+          </thead>
+
+          <tbody>
+            {% for d in days %}
+              {% set weekend = d.weekday() >= 5 %}
+              {% set wd = weekdays[d.weekday()] %}
+
+              <tr class="{% if weekend %}weekend-row{% endif %}">
+
+                <td class="text-nowrap">
+                  <span class="date-main">
+                    {{ d.strftime('%d/%m/%Y') }}
+                  </span>
+                  <span class="date-day">{{ wd }}</span>
+                </td>
+
+                {% for meal in meals %}
+
+                  {% set key = (d, meal.id) %}
+                  {% set locked = key in locked_set %}
+                  {% set is_canceled = key in canceled_set %}
+
+                  <td class="meal-col {% if locked %}locked{% endif %}">
+
+                    <div class="form-check">
+                      <input
+                        class="form-check-input"
+                        type="checkbox"
+                        name="reservation"
+                        value="{{ d }}_{{ meal.id }}"
+                        id="chk_{{ d }}_{{ meal.id }}"
+                        {% if not is_canceled %}checked{% endif %}
+                        {% if locked %}disabled{% endif %}
+                        aria-label="{{ meal.name }} - {{ d.strftime('%d/%m/%Y') }}"
+                      >
+                    </div>
+
+                    {% if locked %}
+                      <span class="badge text-bg-secondary badge-locked">
+                        Bloqueado
+                      </span>
+                    {% endif %}
+
+                  </td>
+
+                {% endfor %}
+
+              </tr>
+
+            {% endfor %}
+          </tbody>
+
+        </table>
+      </div>
+
+      <!-- LEGENDA -->
+      <div class="reservation-legend">
+
+        <div class="legend-item">
+          <span class="legend-dot legend-green"></span>
+          Marcada
+        </div>
+
+        <div class="legend-item">
+          <span class="legend-dot legend-white"></span>
+          Não marcada
+        </div>
+
+        <div class="legend-item">
+          <span class="legend-dot legend-grey"></span>
+          Bloqueada
+        </div>
+
+      </div>
+
+      <!-- BOTÕES -->
+      <div class="sticky-actions">
+
+        <a
+          href="{{ url_for('routes.index') }}"
+          class="btn btn-outline-secondary btn-exit"
+        >
+          ← Sair
+        </a>
+
+        <button type="submit" class="btn btn-save">
+          ✓ Guardar alterações
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+</div>
+
 {% endblock %}
+
 
